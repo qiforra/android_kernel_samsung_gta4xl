@@ -13,6 +13,14 @@ OUT="${OUT:-out}"
 TARGETS="${*:-Image dtbs}"
 DEFCONFIG="${DEFCONFIG:-exynos9611-gta4xl_defconfig}"
 
+# The BakaSU kernel tree is wired in as drivers/kernelsu. On hosts where git
+# cannot create symlinks (e.g. Windows with core.symlinks=false) the checked-out
+# entry is a plain file, so recreate the link here.
+if [ ! -d drivers/kernelsu ]; then
+	rm -f drivers/kernelsu
+	ln -s ../KernelSU/kernel drivers/kernelsu
+fi
+
 if [ -n "${CLANG_DIR:-}" ]; then
 	export PATH="$CLANG_DIR/bin:$PATH"
 fi
