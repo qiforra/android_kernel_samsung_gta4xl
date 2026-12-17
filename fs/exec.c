@@ -1980,9 +1980,6 @@ static int __do_execve_file(int fd, struct filename *filename,
 	task_numa_free(current, false);
 	free_bprm(bprm);
 	kfree(pathbuf);
-#ifdef CONFIG_KSU_MANUAL_HOOK
-	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
-#endif
 	if (filename)
 		putname(filename);
 	if (displaced)
@@ -2007,14 +2004,11 @@ out_files:
 	if (displaced)
 		reset_files_struct(displaced);
 out_ret:
-#ifdef CONFIG_KSU_MANUAL_HOOK
-	if (filename)
-		ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
-#endif
 	if (filename)
 		putname(filename);
 	return retval;
 }
+
 static int do_execveat_common(int fd, struct filename *filename,
 			      struct user_arg_ptr argv,
 			      struct user_arg_ptr envp,
