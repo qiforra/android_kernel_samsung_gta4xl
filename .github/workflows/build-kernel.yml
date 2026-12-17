@@ -32,11 +32,22 @@ jobs:
           chmod +x build-kernel.sh
           ./build-kernel.sh
 
-      - name: Upload Image + dtb
+      - name: Fetch stock boot image and repack with the new kernel
+        run: |
+          mkdir -p downloads
+          curl -fL -o downloads/stock-boot.img \
+            https://mirrorbits.lineageos.org/full/gta4xl/20261216/boot.img
+          python3 tools/repack_boot.py \
+            --stock downloads/stock-boot.img \
+            --kernel out/arch/arm64/boot/Image \
+            --output out/bakasu-boot.img
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-image
+          name: bakasu-gta4xl
           path: |
             out/arch/arm64/boot/Image
             out/arch/arm64/boot/dts/exynos/exynos9610.dtb
+            out/bakasu-boot.img
           if-no-files-found: error

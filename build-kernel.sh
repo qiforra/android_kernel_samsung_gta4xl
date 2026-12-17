@@ -13,6 +13,12 @@ OUT="${OUT:-out}"
 TARGETS="${*:-Image dtbs}"
 DEFCONFIG="${DEFCONFIG:-exynos9611-gta4xl_defconfig}"
 
+# BakaSU derives its version code from the git history of the KernelSU tree, so
+# a shallow submodule clone would report a bogus version. Deepen it when needed.
+if [ -d KernelSU ] && [ "$(git -C KernelSU rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+	git -C KernelSU fetch --unshallow --tags
+fi
+
 # The BakaSU kernel tree is wired in as drivers/kernelsu. On hosts where git
 # cannot create symlinks (e.g. Windows with core.symlinks=false) the checked-out
 # entry is a plain file, so recreate the link here.
