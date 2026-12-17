@@ -1,0 +1,42 @@
+name: Build kernel (BakaSU)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lineage-23.2-bakasu
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout kernel
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev python3 zip
+
+      - name: Fetch clang r563880c (same as LineageOS 23.2)
+        run: |
+          git clone --depth 1 https://github.com/realahnet/clang-r563880c "$RUNNER_TEMP/clang"
+          echo "CLANG_DIR=$RUNNER_TEMP/clang" >> "$GITHUB_ENV"
+
+      - name: Build kernel
+        run: |
+          chmod +x build-kernel.sh
+          ./build-kernel.sh
+
+      - name: Upload Image + dtb
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-image
+          path: |
+            out/arch/arm64/boot/Image
+            out/arch/arm64/boot/dts/exynos/exynos9610.dtb
+          if-no-files-found: error
